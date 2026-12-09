@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Vazirmatn', system-ui, sans-serif;
+  --font-mono: 'Fira Code', monospace;
+  --color-background: #0a0c10;
+  --color-surface: #12161f;
+  --color-card: #181e2b;
+  --color-border: #232b3e;
+  --color-primary: #00f0ff;
+  --color-accent-purple: #a855f7;
+  --color-accent-emerald: #10b981;
+  --color-accent-amber: #f59e0b;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0a0c10; }
+::-webkit-scrollbar-thumb { background: #232b3e; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
+
+.glass-panel {
+  background: rgba(18, 22, 31, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(35, 43, 62, 0.7);
+}
+
+.shadow-neon-cyan { box-shadow: 0 0 25px rgba(0, 240, 255, 0.25); }
+.shadow-neon-purple { box-shadow: 0 0 25px rgba(168, 85, 247, 0.25); }

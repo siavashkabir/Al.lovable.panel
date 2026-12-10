@@ -14,6 +14,11 @@ export interface AISettings {
 }
 
 export const PROVIDER_CONFIGS = {
+  apinex: {
+    name: 'Apinex',
+    url: 'https://api.apinex.ir/v1/chat/completions',
+    defaultModel: 'gpt-4o-mini',
+  },
   openrouter: {
     name: 'OpenRouter (پیشنهادی)',
     url: 'https://openrouter.ai/api/v1/chat/completions',

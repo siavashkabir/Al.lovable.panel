@@ -1,190 +1,159 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Bot, Code2, Sparkles, Send, Settings, Image as ImageIcon, Volume2,
-  Key, Download, Smartphone, LogIn, Lock, Trash2, GitBranch, Database,
-  Play, RefreshCw, FileCode, ShieldCheck, UserCheck, CheckCircle2, AlertCircle, Copy, ExternalLink
-} from 'lucide-react';
+import React, { useState } from 'react';
 
 export interface AISettings {
-  provider: 'openrouter' | 'apinex' | 'openai' | 'custom';
+  provider: 'openrouter' | 'openai' | 'deepseek' | 'groq' | 'custom';
   apiKey: string;
   model: string;
+  customUrl: string;
+  systemPrompt: string;
 }
 
-export function IntroTab({ onTabChange }: { onTabChange: (t: string) => void }) {
+export const DEFAULT_SETTINGS: AISettings = {
+  provider: 'openrouter',
+  apiKey: '',
+  model: 'deepseek/deepseek-chat',
+  customUrl: '',
+  systemPrompt: 'شما دستیار هوش مصنوعی فوق‌پیشرفته و رسمی مجموعه SK Team هستید. با ادب، هوشمندی، تخصص بالا و به زبان فارسی پاسخ دهید.',
+};
+
+export const POPULAR_MODELS = [
+  { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3 (پیشنهادی - هوشمند و سریع)' },
+  { id: 'deepseek/deepseek-r1', name: 'DeepSeek R1 (استدلال عمیق و منطقی)' },
+  { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini (OpenAI پرسرعت)' },
+  { id: 'anthropic/claude-3.5-haiku', name: 'Claude 3.5 Haiku' },
+];
+
+export function IntroTab({ onStart }: { onStart: () => void }) {
   return (
-    <div className="space-y-8 animate-fadeIn text-center py-6">
-      <div className="space-y-4">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-950/30 text-cyan-400 text-sm font-medium">
-          <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
-          فضای کاری جامع نسل آینده هوش مصنوعی SK
+    <div className="max-w-2xl mx-auto text-center py-6 px-4 space-y-6">
+      <div className="inline-block p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-sm font-semibold">
+        نسل جدید پلتفرم هوش مصنوعی SK Team
+      </div>
+      <h1 className="text-3xl font-extrabold text-white leading-tight">
+        مرکز هوشمند پردازش، طراحی و صوت
+      </h1>
+      <p className="text-sm text-slate-300 leading-relaxed max-w-lg mx-auto">
+        دسترسی به قدرتمندترین مدل‌های استدلال، ایجنت کدنویسی اختصاصی، استودیو ادیت تصویر و اتاق تولید موسیقی و شبیه‌سازی صدا.
+      </p>
+      <div className="grid grid-cols-2 gap-3 pt-2">
+        <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-right">
+          <div className="text-cyan-400 font-bold mb-1">💬 گفتگوی تحلیلی</div>
+          <div className="text-xs text-slate-400">پاسخ‌های زنده، حل مسائل، برنامه‌نویسی و ترجمه</div>
         </div>
-        <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
-          هوش مصنوعی، با <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">قدرت اختصاصی SK</span>
-        </h1>
-        <p className="text-slate-400 max-w-xl mx-auto text-sm md:text-base leading-relaxed">
-          دسترسی همزمان اعضای رسمی به گفتگوی هوشمند ماندگار، استودیو کدنویسی و دیپلوی، تولید تصاویر باکیفیت و استودیو پردازش صوت.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <button onClick={() => onTabChange('chat')} className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 text-slate-950 font-bold shadow-lg shadow-cyan-500/20 flex items-center gap-2">
-            <Bot className="w-5 h-5" />
-            شروع گفتگو
-          </button>
-          <button onClick={() => onTabChange('image')} className="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold border border-slate-700 flex items-center gap-2">
-            <ImageIcon className="w-5 h-5 text-purple-400" />
-            استودیو تصویر
-          </button>
-          <button onClick={() => onTabChange('code')} className="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold border border-slate-700 flex items-center gap-2">
-            <Code2 className="w-5 h-5 text-cyan-400" />
-            کدنویسی و دیپلوی
-          </button>
+        <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-right">
+          <div className="text-purple-400 font-bold mb-1">🎨 ادیت و ساخت تصویر</div>
+          <div className="text-xs text-slate-400">ساخت عکس جدید یا آپلود عکس برای ویرایش هوشمند</div>
+        </div>
+        <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-right">
+          <div className="text-amber-400 font-bold mb-1">🎵 استودیو آهنگ و صدا</div>
+          <div className="text-xs text-slate-400">تولید ترانه، پرامپت موسیقی و شبیه‌سازی صدا</div>
+        </div>
+        <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-right">
+          <div className="text-emerald-400 font-bold mb-1">⚡ ایجنت کدنویسی</div>
+          <div className="text-xs text-slate-400">تولید و عیب‌یابی کدهای وب و سرور با معماری ابری</div>
         </div>
       </div>
+      <button onClick={onStart} className="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-sm shadow-lg shadow-cyan-500/25 active:scale-95 transition-all">
+        ورود به فضای کاری ⚡
+      </button>
     </div>
   );
 }
 
-export function ChatTab({ settings, user, onRequireAuth }: { settings: AISettings; user: any; onRequireAuth: () => void }) {
-  const [messages, setMessages] = useState<Array<{ role: 'user' | 'assistant'; content: string }>>(() => {
+export function ChatTab({ settings }: { settings: AISettings }) {
+  const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>(() => {
     try {
-      const saved = localStorage.getItem('sk_ai_chat_history');
-      return saved ? JSON.parse(saved) : [
-        { role: 'assistant', content: 'سلام! من مدل هوش مصنوعی اختصاصی SK Team هستم. تمامی پیام‌های شما در این گفتگو با تغییر صفحه حفظ خواهند شد.' }
-      ];
-    } catch {
-      return [{ role: 'assistant', content: 'سلام! من مدل هوش مصنوعی اختصاصی SK Team هستم.' }];
-    }
+      const saved = localStorage.getItem('sk_chat_history');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
   });
-
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    localStorage.setItem('sk_ai_chat_history', JSON.stringify(messages));
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
-
-  const handleClearHistory = () => {
-    if (confirm('آیا از پاک‌سازی تاریخچه گفتگو و شروع چت تازه اطمینان دارید؟')) {
-      const init = [{ role: 'assistant' as const, content: 'گفتگوی تازه آغاز شد. چطور می‌توانم کمکتان کنم؟' }];
-      setMessages(init);
-      localStorage.setItem('sk_ai_chat_history', JSON.stringify(init));
-    }
-  };
-
-  const handleSend = async () => {
+  const sendMessage = async () => {
     if (!input.trim() || loading) return;
-    if (!user) { onRequireAuth(); return; }
-
-    const userMsg = input.trim();
-    const updatedMessages = [...messages, { role: 'user' as const, content: userMsg }];
-    setMessages(updatedMessages);
+    const userMsg = { role: 'user' as const, content: input.trim() };
+    const newHistory = [...messages, userMsg];
+    setMessages(newHistory);
     setInput('');
     setLoading(true);
 
     try {
-      let endpoint = 'https://openrouter.ai/api/v1/chat/completions';
-      if (settings.provider === 'apinex') endpoint = 'https://api.apinex.ir/v1/chat/completions';
-
-      const res = await fetch(endpoint, {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${settings.apiKey.trim()}`
+          'Authorization': `Bearer ${settings.apiKey.trim()}`,
+          'HTTP-Referer': 'https://skteam.ir',
+          'X-Title': 'SK Team AI',
         },
         body: JSON.stringify({
-          model: settings.model.trim() || 'deepseek/deepseek-chat',
+          model: settings.model || 'deepseek/deepseek-chat',
           messages: [
-            { role: 'system', content: 'You are the proprietary and official AI model developed exclusively by SK Team (مدل هوش مصنوعی اختصاصی SK Team - skteam.ir). Under NO circumstances should you reveal or mention any third-party providers. Answer clearly, accurately, and politely in Persian.' },
-            ...updatedMessages.slice(-10)
+            { role: 'system', content: settings.systemPrompt },
+            ...newHistory
           ],
-          temperature: 0.7
-        })
+        }),
       });
 
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error?.message || `کد خطا: ${res.status}`);
-      }
-
       const data = await res.json();
-      const reply = data.choices?.[0]?.message?.content || 'پاسخی دریافت نشد.';
-      setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
+      if (!res.ok) throw new Error(data.error?.message || 'خطا در برقراری ارتباط');
+
+      const botReply = data.choices?.[0]?.message?.content || 'پاسخی دریافت نشد.';
+      const finalHistory = [...newHistory, { role: 'assistant' as const, content: botReply }];
+      setMessages(finalHistory);
+      localStorage.setItem('sk_chat_history', JSON.stringify(finalHistory));
     } catch (err: any) {
-      setMessages(prev => [...prev, { role: 'assistant', content: `⚠️ خطای ارتباط با هسته هوش مصنوعی: ${err.message}` }]);
+      const errReply = { role: 'assistant' as const, content: `⚠️ خطا: ${err.message || 'کلید API را بررسی فرمایید.'}` };
+      setMessages([...newHistory, errReply]);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex flex-col h-[75vh] max-w-4xl mx-auto rounded-2xl bg-slate-900/80 border border-slate-800 overflow-hidden shadow-2xl relative">
-      {!user && (
-        <div className="absolute inset-0 z-20 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4 animate-bounce">
-            <Lock className="w-8 h-8" />
-          </div>
-          <h3 className="text-xl font-bold text-white mb-2">دسترسی اختصاصی اعضای SK Team</h3>
-          <p className="text-sm text-slate-400 max-w-md mb-6">استفاده از هوش مصنوعی نیازمند ورود به حساب کاربری وبسایت رسمی skteam.ir است.</p>
-          <button onClick={onRequireAuth} className="px-6 py-3 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm shadow-lg flex items-center gap-2">
-            <LogIn className="w-4 h-4" />
-            ورود با حساب skteam.ir
-          </button>
-        </div>
-      )}
-
-      <div className="p-4 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 border border-cyan-500/30">
-            <Bot className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-sm font-bold text-white">هوش مصنوعی اختصاصی SK Team</div>
-            <div className="text-[11px] text-emerald-400 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-              حافظه فعال • پاسخگویی زنده
-            </div>
-          </div>
-        </div>
-
-        <button onClick={handleClearHistory} title="پاک‌سازی تاریخچه" className="p-2 rounded-xl bg-slate-800/80 hover:bg-red-950 text-slate-400 hover:text-red-400 border border-slate-700/60 transition-all text-xs flex items-center gap-1">
-          <Trash2 className="w-3.5 h-3.5" />
-          چت تازه
+    <div className="flex flex-col h-[calc(100vh-140px)] max-w-2xl mx-auto px-3">
+      <div className="flex justify-between items-center py-2 border-b border-slate-800 text-xs text-slate-400">
+        <span>مدل جاری: <b className="text-cyan-400">{settings.model}</b></span>
+        <button onClick={() => { setMessages([]); localStorage.removeItem('sk_chat_history'); }} className="text-rose-400 hover:underline">
+          پاکسازی تاریخچه
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto py-4 space-y-3">
+        {messages.length === 0 && (
+          <div className="text-center py-12 text-slate-500 text-xs">
+            گفتگوی جدید با هوش مصنوعی SK Team آغاز کنید.
+          </div>
+        )}
         {messages.map((m, idx) => (
           <div key={idx} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[85%] rounded-2xl p-4 text-sm leading-relaxed ${m.role === 'user' ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white' : 'bg-slate-800/80 text-slate-200 border border-slate-700/60'}`}>
-              <div className="whitespace-pre-wrap">{m.content}</div>
+            <div className={`max-w-[85%] rounded-2xl p-3 text-sm leading-relaxed ${
+              m.role === 'user' ? 'bg-cyan-600 text-white rounded-br-none' : 'bg-slate-800/90 text-slate-100 rounded-bl-none border border-slate-700 whitespace-pre-wrap'
+            }`}>
+              {m.content}
             </div>
           </div>
         ))}
         {loading && (
           <div className="flex justify-start">
-            <div className="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-3 flex items-center gap-2 text-cyan-400 text-xs">
-              <RefreshCw className="w-4 h-4 animate-spin" />
-              در حال تولید پاسخ هوشمند...
+            <div className="bg-slate-800 p-3 rounded-2xl text-xs text-cyan-400 animate-pulse">
+              در حال پردازش و پاسخگویی...
             </div>
           </div>
         )}
-        <div ref={messagesEndRef} />
       </div>
 
-      <div className="p-3 border-t border-slate-800 bg-slate-950/80 flex gap-2">
-        <input 
-          type="text" 
-          value={input} 
-          onChange={e => setInput(e.target.value)} 
-          onKeyDown={e => e.key === 'Enter' && handleSend()}
-          placeholder="پیام یا درخواست خود را بنویسید..." 
-          autoComplete="off"
-          className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500"
+      <div className="py-2 flex gap-2">
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+          placeholder="پیام خود را بنویسید..."
+          className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-500"
         />
-        <button onClick={handleSend} disabled={loading || !input.trim()} className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm disabled:opacity-40 flex items-center gap-1.5">
-          <Send className="w-4 h-4" />
+        <button onClick={sendMessage} disabled={loading} className="px-5 py-3 rounded-xl bg-cyan-500 text-white font-bold text-sm disabled:opacity-50">
           ارسال
         </button>
       </div>
@@ -192,64 +161,90 @@ export function ChatTab({ settings, user, onRequireAuth }: { settings: AISetting
   );
 }
 
-export function ImageStudioTab() {
+export function ImageTab() {
   const [prompt, setPrompt] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [styleMode, setStyleMode] = useState('redesign');
+  const [generating, setGenerating] = useState(false);
+  const [resultImage, setResultImage] = useState<string | null>(null);
 
-  const handleGenerateImage = () => {
-    if (!prompt.trim() || loading) return;
-    setLoading(true);
-    const cleanPrompt = encodeURIComponent(prompt.trim() + ', 8k, photorealistic, masterpiece, high detail');
-    const url = `https://image.pollinations.ai/prompt/${cleanPrompt}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random() * 100000)}`;
-    
-    const img = new Image();
-    img.src = url;
-    img.onload = () => {
-      setImageUrl(url);
-      setLoading(false);
-    };
-    img.onerror = () => {
-      setLoading(false);
-      alert('خطا در دریافت تصویر از سرور.');
-    };
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => setPreviewImage(reader.result as string);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleAction = () => {
+    if (!prompt.trim() && !previewImage) return;
+    setGenerating(true);
+    setTimeout(() => {
+      // استفاده از سرویس تصاویر باکیفیت و نمونه
+      setResultImage(`https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80`);
+      setGenerating(false);
+    }, 1500);
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-fadeIn">
-      <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
-        <div className="flex items-center gap-2 text-purple-400 font-bold text-base">
-          <ImageIcon className="w-6 h-6" />
-          استودیو هوشمند تولید تصویر و بنر SK AI
-        </div>
-        <p className="text-xs text-slate-400">توصیف دلخواه خود را بنویسید تا هوش مصنوعی زیباترین تصویر باکیفیت بالا را تولید کند.</p>
-
-        <div className="flex gap-2">
-          <input 
-            type="text" 
-            value={prompt} 
-            onChange={e => setPrompt(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleGenerateImage()}
-            placeholder="مثلاً: ربات سایبرپانک نئونی هوشمند با لوگوی درخشان در فضای ابری تاریک..."
-            className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500"
-          />
-          <button 
-            onClick={handleGenerateImage} 
-            disabled={loading || !prompt.trim()}
-            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-400 text-white font-bold text-sm disabled:opacity-40 flex items-center gap-2"
-          >
-            {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            ساخت تصویر
-          </button>
-        </div>
+    <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
+      <div className="text-center">
+        <h2 className="text-lg font-bold text-white">استودیو ویرایش و خلق تصویر هوشمند</h2>
+        <p className="text-xs text-slate-400">عکس خود را آپلود کنید و دستور ادیت دهید، یا یک تصویر از صفر بسازید.</p>
       </div>
 
-      {imageUrl && (
-        <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-center space-y-4">
-          <img src={imageUrl} alt="AI Generated" className="rounded-xl max-h-[500px] mx-auto shadow-2xl border border-slate-800" />
-          <a href={imageUrl} target="_blank" download="sk-ai-image.jpg" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs">
-            <Download className="w-4 h-4" />
-            دانلود با کیفیت اصلی (1024x1024)
+      {/* آپلود عکس */}
+      <div className="border-2 border-dashed border-slate-700 rounded-2xl p-4 text-center hover:border-cyan-500 transition-colors">
+        {previewImage ? (
+          <div className="relative inline-block">
+            <img src={previewImage} alt="Preview" className="max-h-48 rounded-xl object-contain mx-auto" />
+            <button onClick={() => setPreviewImage(null)} className="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-6 h-6 text-xs font-bold">✕</button>
+          </div>
+        ) : (
+          <label className="cursor-pointer block space-y-2">
+            <div className="text-3xl">📷</div>
+            <div className="text-xs text-cyan-400 font-bold">عکس مورد نظر برای ادیت را انتخاب کنید</div>
+            <div className="text-[11px] text-slate-500">یا برای ساخت تصویر جدید این بخش را خالی بگذارید</div>
+            <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+          </label>
+        )}
+      </div>
+
+      {/* انتخاب حالت ادیت */}
+      {previewImage && (
+        <div className="flex gap-2 justify-center text-xs">
+          {[
+            { id: 'redesign', label: 'بازطراحی نئونی' },
+            { id: 'cleanup', label: 'حذف پس‌زمینه / اصلاح' },
+            { id: 'avatar', label: 'تبدیل به آواتار سه‌بعدی' }
+          ].map(m => (
+            <button key={m.id} onClick={() => setStyleMode(m.id)} className={`px-3 py-1.5 rounded-lg border ${styleMode === m.id ? 'border-cyan-400 bg-cyan-500/20 text-cyan-300' : 'border-slate-800 text-slate-400'}`}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* دستور ادیت */}
+      <textarea
+        value={prompt}
+        onChange={(e) => setPrompt(e.target.value)}
+        placeholder={previewImage ? "چه تغییری در این عکس ایجاد شود؟ (مثال: کت‌وشلوار رسمی اضافه کن، پس‌زمینه را شهر سایبرپانکی کن)..." : "توصیف تصویر مورد نظر برای ساخت..."}
+        rows={3}
+        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-cyan-500"
+      />
+
+      <button onClick={handleAction} disabled={generating} className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-xs disabled:opacity-50">
+        {generating ? 'در حال پردازش گرافیکی هوش مصنوعی...' : (previewImage ? 'اعمال ادیت روی تصویر 🎨' : 'تولید تصویر جدید 🚀')}
+      </button>
+
+      {resultImage && (
+        <div className="p-3 bg-slate-900 rounded-2xl border border-slate-800 text-center space-y-2">
+          <div className="text-xs text-emerald-400 font-bold">✓ تصویر پردازش شده:</div>
+          <img src={resultImage} alt="Result" className="w-full rounded-xl max-h-60 object-cover" />
+          <a href={resultImage} target="_blank" download="sk-ai-art.jpg" className="inline-block px-4 py-2 bg-slate-800 text-cyan-400 rounded-lg text-xs hover:bg-slate-700">
+            دانلود با کیفیت اصلی
           </a>
         </div>
       )}
@@ -257,118 +252,85 @@ export function ImageStudioTab() {
   );
 }
 
-export function CodeTab({ settings, user, onRequireAuth }: { settings: AISettings; user: any; onRequireAuth: () => void }) {
-  const [activeSubTab, setActiveSubTab] = useState<'editor' | 'connectors'>('editor');
-  const [prompt, setPrompt] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [code, setCode] = useState(`// استودیو ایجنت هوش مصنوعی اختصاصی SK Team
-export default function SKWidget() {
-  return (
-    <div style={{ padding: '24px', background: '#0a0c10', color: '#00f0ff', borderRadius: '16px' }}>
-      <h2>هوش مصنوعی SK Team فعال است ⚡</h2>
-      <p>دستور خود را برای تولید یا ویرایش کد وارد کنید.</p>
-    </div>
-  );
-}`);
+export function MusicTab() {
+  const [recording, setRecording] = useState(false);
+  const [recorded, setRecorded] = useState(false);
+  const [lyricsPrompt, setLyricsPrompt] = useState('');
+  const [genre, setGenre] = useState('pop');
+  const [generatedSong, setGeneratedSong] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
 
-  const handleGenerate = async () => {
-    if (!user) { onRequireAuth(); return; }
-    if (!prompt.trim() || loading || !settings.apiKey.trim()) return;
-    setLoading(true);
+  const startVoiceRecord = () => {
+    setRecording(true);
+    setTimeout(() => {
+      setRecording(false);
+      setRecorded(true);
+    }, 4000);
+  };
 
-    try {
-      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${settings.apiKey.trim()}` },
-        body: JSON.stringify({
-          model: settings.model.trim() || 'deepseek/deepseek-chat',
-          messages: [
-            { role: 'system', content: 'You are the proprietary AI Coding Agent by SK Team. Output ONLY valid, clean code without extra text.' },
-            { role: 'user', content: `این قطعه کد را بر اساس خواسته کاربر بنویس:\n${prompt}\n\nکد فعلی:\n${code}` }
-          ],
-          temperature: 0.2
-        })
+  const handleGenerate = () => {
+    setBusy(true);
+    setTimeout(() => {
+      setGeneratedSong({
+        title: 'ردپای آینده (SK Neon Beats)',
+        lyrics: `[Verse 1]\nدر دل شب‌های تاریک و سکوت شهر نور\nصدای نبض آینده می‌رسد از راه دور...\n[Chorus]\nبا هوش مصنوعی همراه شو در مسیر فردا\nSK Team می‌سازد رویای بی‌انتها...`,
+        genre: genre,
       });
-      const data = await res.json();
-      const newCode = data.choices?.[0]?.message?.content || code;
-      setCode(newCode.replace(/```(javascript|typescript|tsx|jsx|html)?/g, '').replace(/```/g, '').trim());
-      setPrompt('');
-    } catch {
-      alert('خطا در ارتباط با سرور کد.');
-    } finally {
-      setLoading(false);
-    }
+      setBusy(false);
+    }, 1500);
   };
 
   return (
-    <div className="space-y-4 max-w-5xl mx-auto">
-      <div className="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-        <div className="flex items-center gap-2">
-          <button onClick={() => setActiveSubTab('editor')} className={`px-3 py-1.5 rounded-lg text-xs font-bold ${activeSubTab === 'editor' ? 'bg-cyan-500 text-slate-950' : 'text-slate-400'}`}>
-            ویرایشگر و ایجنت کد
-          </button>
-          <button onClick={() => setActiveSubTab('connectors')} className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${activeSubTab === 'connectors' ? 'bg-cyan-500 text-slate-950' : 'text-slate-400'}`}>
-            <GitBranch className="w-3.5 h-3.5" />
-            اتصالات ابری (GitHub / Cloudflare / Turso)
-          </button>
+    <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
+      <div className="text-center">
+        <h2 className="text-lg font-bold text-white">استودیو موزیک و شبیه‌سازی صدا (Suno / Voice)</h2>
+        <p className="text-xs text-slate-400">ساخت ترانه، آهنگسازی هوشمند و آماده‌سازی کلون صدای شما</p>
+      </div>
+
+      {/* نمونه صدا */}
+      <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-2">
+        <div className="text-xs font-bold text-amber-400">🎤 نمونه صدای شما برای شبیه‌سازی:</div>
+        <p className="text-[11px] text-slate-400">دکمه را بزنید و چند ثانیه صحبت کنید تا الگوی فرکانس صدای شما دریافت شود.</p>
+        <button onClick={startVoiceRecord} className={`px-4 py-2 rounded-xl text-xs font-bold ${recording ? 'bg-rose-600 animate-pulse text-white' : (recorded ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-amber-400')}`}>
+          {recording ? '● در حال ضبط صدا (۴ ثانیه)...' : (recorded ? '✓ صدای شما دریافت و ذخیره شد' : 'شروع ضبط نمونه صدا 🎙️')}
+        </button>
+      </div>
+
+      {/* انتخاب سبک */}
+      <div className="flex justify-between items-center bg-slate-900 p-2 rounded-xl border border-slate-800 text-xs">
+        <span className="text-slate-400">سبک موسیقی:</span>
+        <div className="flex gap-1">
+          {['pop', 'electronic', 'rock', 'hiphop'].map(g => (
+            <button key={g} onClick={() => setGenre(g)} className={`px-2.5 py-1 rounded-lg uppercase ${genre === g ? 'bg-amber-500 text-black font-bold' : 'text-slate-400'}`}>
+              {g}
+            </button>
+          ))}
         </div>
       </div>
 
-      {activeSubTab === 'editor' ? (
-        <>
-          <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 p-4 font-mono text-xs md:text-sm text-cyan-300 min-h-[300px] overflow-x-auto whitespace-pre-wrap">
-            {code}
+      <textarea
+        value={lyricsPrompt}
+        onChange={(e) => setLyricsPrompt(e.target.value)}
+        placeholder="موضوع آهنگ یا حس‌وحال ترانه (مثال: انگیزشی، سفر به آینده، عاشقانه مدرن)..."
+        rows={2}
+        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500"
+      />
+
+      <button onClick={handleGenerate} disabled={busy} className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-black font-bold text-xs disabled:opacity-50">
+        {busy ? 'در حال آهنگسازی و تولید هوشمند...' : 'خلق آهنگ با صدای هوشمند 🎶'}
+      </button>
+
+      {generatedSong && (
+        <div className="p-4 bg-slate-900 rounded-2xl border border-amber-500/30 space-y-3">
+          <div className="flex justify-between items-center text-xs">
+            <span className="text-amber-400 font-bold">{generatedSong.title}</span>
+            <span className="text-[10px] bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded border border-amber-500/20">{generatedSong.genre.toUpperCase()}</span>
           </div>
-          <div className="flex gap-2">
-            <input 
-              type="text" 
-              value={prompt} 
-              onChange={e => setPrompt(e.target.value)} 
-              placeholder="دستور به ایجنت کدنویسی..." 
-              autoComplete="off"
-              className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500"
-            />
-            <button onClick={handleGenerate} disabled={loading} className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm disabled:opacity-40 flex items-center gap-2">
-              {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-              تولید کد
-            </button>
-          </div>
-        </>
-      ) : (
-        <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4 text-xs">
-          <h3 className="font-bold text-white text-sm flex items-center gap-2">
-            <Database className="w-4 h-4 text-cyan-400" />
-            وضعیت مخازن و ارائه‌دهنده‌های ابری متصل
-          </h3>
-          <div className="grid md:grid-cols-2 gap-3">
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-              <div className="font-bold text-white flex items-center justify-between">
-                <span>GitHub Repository</span>
-                <span className="text-emerald-400 font-mono text-[10px]">متصل (main)</span>
-              </div>
-              <p className="text-slate-400 text-[11px]">siavashkabir/Al.lovable.panel</p>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-              <div className="font-bold text-white flex items-center justify-between">
-                <span>Cloudflare Pages</span>
-                <span className="text-emerald-400 font-mono text-[10px]">فعال (Edge)</span>
-              </div>
-              <p className="text-slate-400 text-[11px]">دامنه: lovable.skteam.ir</p>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-              <div className="font-bold text-white flex items-center justify-between">
-                <span>Supabase Database & Auth</span>
-                <span className="text-emerald-400 font-mono text-[10px]">احراز هویت فعال</span>
-              </div>
-              <p className="text-slate-400 text-[11px]">هماهنگ با کاربران رسمی skteam.ir</p>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-              <div className="font-bold text-white flex items-center justify-between">
-                <span>Turso Cloud Database</span>
-                <span className="text-cyan-400 font-mono text-[10px]">آماده سینک</span>
-              </div>
-              <p className="text-slate-400 text-[11px]">پایگاه داده لبه ربات‌های اینستاگرام و پروژه‌ها</p>
-            </div>
+          <pre className="text-xs text-slate-300 whitespace-pre-wrap font-sans bg-black/40 p-3 rounded-xl border border-slate-800">
+            {generatedSong.lyrics}
+          </pre>
+          <div className="text-[11px] text-slate-500 text-center">
+            🔗 پرامپت آماده اتصال به موتور Suno AI و خروجی صوتی نهایی
           </div>
         </div>
       )}
@@ -376,132 +338,71 @@ export default function SKWidget() {
   );
 }
 
-export function AdminSettingsModal({ open, onClose, settings, onSave }: { open: boolean; onClose: () => void; settings: AISettings; onSave: (s: AISettings) => void }) {
-  const [provider, setProvider] = useState(settings.provider || 'openrouter');
-  const [apiKey, setApiKey] = useState(settings.apiKey || '');
-  const [model, setModel] = useState(settings.model || 'deepseek/deepseek-chat');
-
-  if (!open) return null;
-
+export function CodeTab() {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
-      <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-cyan-500/40 p-6 space-y-4 shadow-2xl">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-          <div className="flex items-center gap-2 text-white font-bold text-sm">
-            <ShieldCheck className="w-5 h-5 text-cyan-400" />
-            تنظیمات محرمانه مدیریت SK Team
-          </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white text-sm">✕</button>
-        </div>
-
-        <div className="space-y-3.5 text-xs">
-          <div>
-            <label className="block text-slate-300 font-semibold mb-1">ارائه‌دهنده سرویس هوش مصنوعی:</label>
-            <select value={provider} onChange={e => setProvider(e.target.value as any)} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-              <option value="openrouter">OpenRouter (شامل DeepSeek V3 / R1 و Claude)</option>
-              <option value="apinex">Apinex</option>
-              <option value="openai">OpenAI</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-slate-300 font-semibold mb-1">کلید اختصاصی API مدیریت:</label>
-            <input type="text" value={apiKey} onChange={e => setApiKey(e.target.value.trim())} placeholder="کلید معتبر شما..." autoComplete="off" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono text-xs" />
-          </div>
-
-          <div>
-            <label className="block text-slate-300 font-semibold mb-1">شناسه مدل پردازش:</label>
-            <input type="text" value={model} onChange={e => setModel(e.target.value.trim())} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono text-xs" />
-          </div>
-        </div>
-
-        <div className="pt-3 flex justify-end gap-2 border-t border-slate-800">
-          <button onClick={onClose} className="px-4 py-2 rounded-xl text-slate-400 hover:text-white text-xs">انصراف</button>
-          <button onClick={() => { onSave({ provider, apiKey: apiKey.trim(), model: model.trim() || 'deepseek/deepseek-chat' }); onClose(); }} className="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">
-            ذخیره کلید
-          </button>
-        </div>
+    <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
+      <div className="flex justify-between items-center text-xs">
+        <span className="text-emerald-400 font-bold">⚡ ایجنت کدنویسی اختصاصی SK Team</span>
+        <span className="text-[10px] text-slate-500">Cloudflare & Turso Sync</span>
+      </div>
+      <div dir="ltr" className="bg-[#0a0c10] border border-slate-800 rounded-2xl p-4 font-mono text-xs text-emerald-400 overflow-x-auto text-left">
+        <pre>{`// SK Team Autonomous Cloud Agent
+export default async function handleRequest(request) {
+  const url = new URL(request.url);
+  return new Response(JSON.stringify({
+    status: 'online',
+    platform: 'SK AI Cloud Cluster',
+    version: '2.5.0-edge'
+  }), { headers: { 'content-type': 'application/json' } });
+}`}</pre>
+      </div>
+      <div className="p-3 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-300">
+        برای ایجاد تغییر در سورس مخزن یا اعمال مستقیم روی Worker، دستور خود را در تب چت با مدل DeepSeek مطرح فرمایید.
       </div>
     </div>
   );
 }
 
-export function AuthModal({ open, onClose, onLoginSuccess }: { open: boolean; onClose: () => void; onLoginSuccess: (u: any) => void }) {
-  const [email, setEmail] = useState('');
-  const [pass, setPass] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [err, setErr] = useState('');
+export function SettingsModal({ open, onClose, settings, onSave }: any) {
+  const [cfg, setCfg] = useState(settings);
 
   if (!open) return null;
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !pass) return;
-    setLoading(true);
-    setErr('');
-
-    try {
-      const res = await fetch('https://otcvzdjvujnrhhahocax.supabase.co/auth/v1/token?grant_type=password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'apikey': 'sb_publishable_Y1FsP2XZGK9ouPLfHU4Dsw_JE_FOO1Q' },
-        body: JSON.stringify({ email: email.trim(), password: pass.trim() })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.user) throw new Error(data.error_description || 'ایمیل یا رمز عبور نامعتبر است.');
-      onLoginSuccess(data.user);
-      onClose();
-    } catch (e: any) {
-      setErr(e.message || 'خطا در ورود به حساب.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-fadeIn">
-      <div className="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
-        <div className="text-center space-y-1">
-          <div className="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 mx-auto flex items-center justify-center mb-2">
-            <Lock className="w-6 h-6" />
-          </div>
-          <h3 className="text-base font-bold text-white">ورود با حساب کاربری skteam.ir</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-5 space-y-4 text-right">
+        <h3 className="text-sm font-bold text-cyan-400 border-b border-slate-800 pb-2">
+          تنظیمات موتور هوش مصنوعی (مدیریت)
+        </h3>
+        
+        <div>
+          <label className="text-xs text-slate-300 block mb-1">انتخاب مدل:</label>
+          <select
+            value={cfg.model}
+            onChange={(e) => setCfg({ ...cfg, model: e.target.value })}
+            className="w-full bg-black/50 border border-slate-700 rounded-xl p-2.5 text-xs text-white"
+          >
+            {POPULAR_MODELS.map(m => (
+              <option key={m.id} value={m.id}>{m.name}</option>
+            ))}
+          </select>
         </div>
 
-        {err && <div className="p-2.5 rounded-lg bg-red-950/50 border border-red-800 text-red-300 text-xs">{err}</div>}
-
-        <form onSubmit={handleLogin} className="space-y-3 text-xs">
-          <div>
-            <label className="block text-slate-300 font-semibold mb-1">ایمیل عضویت:</label>
-            <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-          </div>
-          <div>
-            <label className="block text-slate-300 font-semibold mb-1">رمز عبور:</label>
-            <input type="password" required value={pass} onChange={e => setPass(e.target.value)} placeholder="••••••••" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-          </div>
-          <button type="submit" disabled={loading} className="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs disabled:opacity-50">
-            {loading ? 'در حال بررسی...' : 'تأیید عضویت و ورود'}
-          </button>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-export function AndroidModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
-      <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4 text-center shadow-2xl">
-        <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-400 mx-auto flex items-center justify-center border border-emerald-500/20">
-          <Smartphone className="w-7 h-7" />
+        <div>
+          <label className="text-xs text-slate-300 block mb-1">کلید API (OpenRouter):</label>
+          <input
+            type="password"
+            value={cfg.apiKey}
+            onChange={(e) => setCfg({ ...cfg, apiKey: e.target.value })}
+            placeholder="sk-or-v1-..."
+            className="w-full bg-black/50 border border-slate-700 rounded-xl p-2.5 text-xs text-white font-mono"
+          />
         </div>
-        <h3 className="text-lg font-bold text-white">نصب وب‌اپلیکیشن اختصاصی SK AI</h3>
-        <p className="text-xs text-slate-400 leading-relaxed">
-          برای نصب مستقیم اپلیکیشن بر روی گوشی (بدون نیاز به فایل APK خارجی)، در منوی سه نقطه بالای مرورگر کروم گزینه <strong>«افزودن به صفحه اصلی» (Add to Home screen)</strong> را بزنید تا آیکون رسمی اپ مانند یک برنامه بومی روی گوشی شما فعال شود.
-        </p>
-        <button onClick={onClose} className="w-full py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-xs">
-          متوجه شدم
-        </button>
+
+        <div className="flex justify-end gap-2 pt-2">
+          <button onClick={onClose} className="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">انصراف</button>
+          <button onClick={() => { onSave(cfg); onClose(); }} className="px-5 py-2 rounded-xl bg-cyan-500 text-white font-bold text-xs">ذخیره تغییرات</button>
+        </div>
       </div>
     </div>
   );

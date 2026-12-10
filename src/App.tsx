@@ -5,7 +5,7 @@ import {
 } from './components';
 import { Bot, Code2, Sliders, Smartphone, LogIn, LogOut, ShieldCheck } from 'lucide-react';
 
-const ADMIN_EMAIL = 'siavashkabir.sk@gmail.com';
+const ADMIN_EMAILS = ['sk.team.it@gmail.com', 'siavashkabir.sk@gmail.com'];
 
 const DEFAULT_SETTINGS: AISettings = {
   provider: 'openrouter',
@@ -38,7 +38,7 @@ export function App() {
     }
   });
 
-  const isOwner = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  const isOwner = ADMIN_EMAILS.includes(user?.email?.toLowerCase() || '');
 
   const handleSaveSettings = (newSettings: AISettings) => {
     setSettings(newSettings);

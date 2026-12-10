@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
-  IntroTab, ChatTab, CodeTab, AdminSettingsModal, AndroidModal, AuthModal, 
+  IntroTab, ChatTab, CodeTab, ImageStudioTab, AdminSettingsModal, AndroidModal, AuthModal, 
   AISettings 
 } from './components';
-import { Bot, Code2, Sliders, Smartphone, LogIn, LogOut, ShieldCheck } from 'lucide-react';
+import { Bot, Code2, Sliders, Smartphone, LogIn, LogOut, Image as ImageIcon } from 'lucide-react';
 
 const ADMIN_EMAILS = ['sk.team.it@gmail.com', 'siavashkabir.sk@gmail.com'];
 
@@ -11,11 +11,10 @@ const DEFAULT_SETTINGS: AISettings = {
   provider: 'openrouter',
   apiKey: '',
   model: 'deepseek/deepseek-chat',
-  customUrl: '',
 };
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<'intro' | 'chat' | 'code'>('intro');
+  const [activeTab, setActiveTab] = useState<'intro' | 'chat' | 'code' | 'image'>('intro');
   const [showAdminSettings, setShowAdminSettings] = useState(false);
   const [showAndroid, setShowAndroid] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
@@ -73,60 +72,37 @@ export function App() {
           </div>
 
           <nav className="flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800 text-xs font-medium">
-            <button 
-              onClick={() => setActiveTab('intro')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'intro' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-400 hover:text-white'}`}
-            >
+            <button onClick={() => setActiveTab('intro')} className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'intro' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-400 hover:text-white'}`}>
               معرفی
             </button>
-            <button 
-              onClick={() => setActiveTab('chat')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'chat' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-400 hover:text-white'}`}
-            >
+            <button onClick={() => setActiveTab('chat')} className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'chat' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-400 hover:text-white'}`}>
               گفتگو
             </button>
-            <button 
-              onClick={() => setActiveTab('code')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'code' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-400 hover:text-white'}`}
-            >
-              ایجنت کد
+            <button onClick={() => setActiveTab('image')} className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'image' ? 'bg-purple-500 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>
+              تولید تصویر
+            </button>
+            <button onClick={() => setActiveTab('code')} className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'code' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-400 hover:text-white'}`}>
+              کد و اتصالات
             </button>
           </nav>
 
           <div className="flex items-center gap-2">
-            <button 
-              onClick={() => setShowAndroid(true)} 
-              title="اپلیکیشن اندروید"
-              className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-emerald-400 transition-all"
-            >
+            <button onClick={() => setShowAndroid(true)} title="اپلیکیشن موبایل" className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-emerald-400 transition-all">
               <Smartphone className="w-4 h-4" />
             </button>
 
-            {/* آیکون تنظیمات فقط و فقط برای شما (مالک) نمایش داده می‌شود */}
             {isOwner && (
-              <button 
-                onClick={() => setShowAdminSettings(true)} 
-                title="پنل مدیریت کلیدهای اختصاصی (فقط مالک)"
-                className="p-2 rounded-xl bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/50 text-cyan-400 transition-all shadow-md shadow-cyan-500/10"
-              >
+              <button onClick={() => setShowAdminSettings(true)} title="تنظیمات مدیریت" className="p-2 rounded-xl bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/50 text-cyan-400 transition-all">
                 <Sliders className="w-4 h-4" />
               </button>
             )}
 
             {user ? (
-              <button 
-                onClick={handleLogout}
-                title="خروج از حساب"
-                className="p-2 rounded-xl bg-slate-900 hover:bg-red-950 border border-slate-800 text-slate-400 hover:text-red-400 transition-all"
-              >
+              <button onClick={handleLogout} title="خروج" className="p-2 rounded-xl bg-slate-900 hover:bg-red-950 border border-slate-800 text-slate-400 hover:text-red-400 transition-all">
                 <LogOut className="w-4 h-4" />
               </button>
             ) : (
-              <button 
-                onClick={() => setShowAuth(true)}
-                title="ورود با حساب skteam.ir"
-                className="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-cyan-500/10"
-              >
+              <button onClick={() => setShowAuth(true)} className="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
                 <LogIn className="w-3.5 h-3.5" />
                 ورود
               </button>
@@ -136,29 +112,15 @@ export function App() {
       </header>
 
       <main className="flex-1 max-w-6xl mx-auto w-full p-4 md:p-6">
-        {activeTab === 'intro' && (
-          <IntroTab onGoChat={() => setActiveTab('chat')} onGoCode={() => setActiveTab('code')} />
-        )}
-        {activeTab === 'chat' && (
-          <ChatTab settings={settings} user={user} onRequireAuth={() => setShowAuth(true)} />
-        )}
-        {activeTab === 'code' && (
-          <CodeTab settings={settings} user={user} onRequireAuth={() => setShowAuth(true)} />
-        )}
+        {activeTab === 'intro' && <IntroTab onTabChange={(t: any) => setActiveTab(t)} />}
+        {activeTab === 'chat' && <ChatTab settings={settings} user={user} onRequireAuth={() => setShowAuth(true)} />}
+        {activeTab === 'image' && <ImageStudioTab />}
+        {activeTab === 'code' && <CodeTab settings={settings} user={user} onRequireAuth={() => setShowAuth(true)} />}
       </main>
 
-      <AdminSettingsModal 
-        open={showAdminSettings} 
-        onClose={() => setShowAdminSettings(false)} 
-        settings={settings}
-        onSave={handleSaveSettings}
-      />
+      <AdminSettingsModal open={showAdminSettings} onClose={() => setShowAdminSettings(false)} settings={settings} onSave={handleSaveSettings} />
       <AndroidModal open={showAndroid} onClose={() => setShowAndroid(false)} />
-      <AuthModal 
-        open={showAuth} 
-        onClose={() => setShowAuth(false)} 
-        onLoginSuccess={handleLoginSuccess}
-      />
+      <AuthModal open={showAuth} onClose={() => setShowAuth(false)} onLoginSuccess={handleLoginSuccess} />
     </div>
   );
 }

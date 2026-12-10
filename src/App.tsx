@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { SettingsModal, LiveSandboxPreview } from './components';
 import { getRepoTree, getFileContent, commitFileToGitHub, executeTursoQuery, sendAIChat } from './services';
 
-export default function App() {
+export function App()
+export default App; {
   const [activeTab, setActiveTab] = useState<'agent' | 'github' | 'turso' | 'preview'>('agent');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 

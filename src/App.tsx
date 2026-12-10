@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { SettingsModal, LiveSandboxPreview } from './components';
 import { getRepoTree, getFileContent, commitFileToGitHub, executeTursoQuery, sendAIChat } from './services';
 
-export function App()
-export default App; {
+export function App() {
   const [activeTab, setActiveTab] = useState<'agent' | 'github' | 'turso' | 'preview'>('agent');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -62,7 +61,7 @@ export default App; {
   const handleSendChat = async () => {
     if (!inputMsg.trim()) return;
     if (!config.aiApiKey) {
-      alert('لطفاً ابتدا از آیکون چرخ‌دنده، کلید API هوش مصنوعی را وارد کنید.');
+      alert('لطفاً ابتدا از آیکون تنظیمات، کلید API هوش مصنوعی را وارد کنید.');
       setIsSettingsOpen(true);
       return;
     }
@@ -81,7 +80,7 @@ export default App; {
       const reply = await sendAIChat(config.aiApiKey, config.aiBaseUrl, config.aiModel, [systemPrompt, ...newMsgs]);
       setMessages([...newMsgs, { role: 'assistant', content: reply }]);
 
-      // استخراج اتوماتیک کد html برای پیش‌نمایش در صورت وجود
+      // استخراج کد html برای پیش‌نمایش در صورت وجود
       const codeMatch = reply.match(/```html([\s\S]*?)```/);
       if (codeMatch && codeMatch[1]) {
         setPreviewCode(codeMatch[1].trim());
@@ -177,7 +176,7 @@ export default App; {
 
   return (
     <div className="flex h-screen w-screen flex-col bg-[#0a0c10] text-gray-200 font-sans overflow-hidden">
-      {/* هدر ساده و بدون اورفلو */}
+      {/* هدر */}
       <header className="flex items-center justify-between border-b border-gray-800 bg-[#0d1117]/90 px-4 py-3 backdrop-blur">
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/20 text-cyan-400 font-bold border border-cyan-500/30">
@@ -200,10 +199,10 @@ export default App; {
       </header>
 
       {/* تب‌های ناوبری اصلی */}
-      <div className="flex border-b border-gray-800 bg-[#161b22] px-4 text-xs font-semibold">
+      <div className="flex border-b border-gray-800 bg-[#161b22] px-4 text-xs font-semibold overflow-x-auto">
         <button
           onClick={() => setActiveTab('agent')}
-          className={`px-4 py-2.5 border-b-2 transition ${
+          className={`px-4 py-2.5 border-b-2 transition whitespace-nowrap ${
             activeTab === 'agent' ? 'border-cyan-400 text-cyan-400' : 'border-transparent text-gray-400 hover:text-white'
           }`}
         >
@@ -211,7 +210,7 @@ export default App; {
         </button>
         <button
           onClick={() => setActiveTab('github')}
-          className={`px-4 py-2.5 border-b-2 transition ${
+          className={`px-4 py-2.5 border-b-2 transition whitespace-nowrap ${
             activeTab === 'github' ? 'border-purple-400 text-purple-400' : 'border-transparent text-gray-400 hover:text-white'
           }`}
         >
@@ -219,7 +218,7 @@ export default App; {
         </button>
         <button
           onClick={() => setActiveTab('turso')}
-          className={`px-4 py-2.5 border-b-2 transition ${
+          className={`px-4 py-2.5 border-b-2 transition whitespace-nowrap ${
             activeTab === 'turso' ? 'border-emerald-400 text-emerald-400' : 'border-transparent text-gray-400 hover:text-white'
           }`}
         >
@@ -227,7 +226,7 @@ export default App; {
         </button>
         <button
           onClick={() => setActiveTab('preview')}
-          className={`px-4 py-2.5 border-b-2 transition ${
+          className={`px-4 py-2.5 border-b-2 transition whitespace-nowrap ${
             activeTab === 'preview' ? 'border-amber-400 text-amber-400' : 'border-transparent text-gray-400 hover:text-white'
           }`}
         >
@@ -285,7 +284,6 @@ export default App; {
         {/* تب ۲: گیت‌هاب */}
         {activeTab === 'github' && (
           <div className="grid h-full grid-cols-1 md:grid-cols-3 gap-3">
-            {/* لیست فایل‌ها */}
             <div className="flex flex-col rounded-xl border border-gray-800 bg-[#0d1117] p-3 overflow-hidden">
               <div className="flex items-center justify-between pb-2 border-b border-gray-800 mb-2">
                 <span className="text-xs font-bold text-purple-400">ریپازیتوری: {config.githubRepo || 'تعیین‌نشده'}</span>
@@ -318,7 +316,6 @@ export default App; {
               </div>
             </div>
 
-            {/* ویرایشگر و کامیت */}
             <div className="md:col-span-2 flex flex-col rounded-xl border border-gray-800 bg-[#0d1117] p-3 overflow-hidden">
               <div className="flex items-center justify-between pb-2 border-b border-gray-800 mb-2 text-xs">
                 <span className="font-mono text-cyan-300 truncate" dir="ltr">
@@ -340,7 +337,7 @@ export default App; {
                   type="text"
                   value={commitMessage}
                   onChange={(e) => setCommitMessage(e.target.value)}
-                  placeholder="پیام کامیت (مثلاً: fix: update component logic)..."
+                  placeholder="پیام کامیت..."
                   className="flex-1 rounded-lg border border-gray-700 bg-black/50 p-2 text-xs text-white outline-none"
                 />
                 <button
@@ -427,3 +424,5 @@ export default App; {
     </div>
   );
 }
+
+export default App;

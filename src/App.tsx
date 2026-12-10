@@ -1,177 +1,128 @@
-import React, { useState } from 'react';
-import { Cpu, Smartphone, LogIn, Sparkles, Sliders, Bot, Code2, Server } from 'lucide-react';
-import { ChatTab, CodingTab, Modals } from './components';
+import React, { useState, useEffect } from 'react';
+import { 
+  IntroTab, ChatTab, CodeTab, SettingsModal, AndroidModal, AuthModal, 
+  AISettings, PROVIDER_CONFIGS 
+} from './components';
+import { Bot, Code2, Sliders, Smartphone, LogIn, Sparkles } from 'lucide-react';
 
-export function App() {
-  const [lang, setLang] = useState<'fa' | 'en'>('fa');
-  const [tab, setTab] = useState<'overview' | 'chat' | 'coding'>('overview');
+const DEFAULT_SETTINGS: AISettings = {
+  provider: 'openrouter',
+  apiKey: '',
+  model: 'deepseek/deepseek-chat',
+  customUrl: '',
+  voice: true,
+};
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<'intro' | 'chat' | 'code'>('intro');
   const [showSettings, setShowSettings] = useState(false);
   const [showAndroid, setShowAndroid] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
-  const [engine, setEngine] = useState<'lovable' | 'custom'>('lovable');
-  const [voice, setVoice] = useState(true);
 
-  // Chat State
-  const [messages, setMessages] = useState([
-    { id: '1', role: 'assistant', text: 'سلام! به پلتفرم هوش مصنوعی SK AI خوش آمدید. موتور ابری لوابل فعال است.' }
-  ]);
-  const [input, setInput] = useState('');
+  const [settings, setSettings] = useState<AISettings>(() => {
+    try {
+      const saved = localStorage.getItem('sk_ai_settings');
+      return saved ? JSON.parse(saved) : DEFAULT_SETTINGS;
+    } catch {
+      return DEFAULT_SETTINGS;
+    }
+  });
 
-  const sendMsg = () => {
-    if (!input.trim()) return;
-    const txt = input;
-    setInput('');
-    setMessages(prev => [...prev, { id: String(Date.now()), role: 'user', text: txt }]);
-    setTimeout(() => {
-      setMessages(prev => [...prev, {
-        id: String(Date.now() + 1),
-        role: 'assistant',
-        text: `پاسخ کلاستر ${engine === 'lovable' ? 'Lovable AI' : 'سرور اختصاصی'}: پردازش با موفقیت انجام شد.`
-      }]);
-    }, 500);
+  const handleSaveSettings = (newSettings: AISettings) => {
+    setSettings(newSettings);
+    localStorage.setItem('sk_ai_settings', JSON.stringify(newSettings));
   };
-
-  // Coding Agent State
-  const [activeFile, setActiveFile] = useState('App.tsx');
-  const [agentLogs, setAgentLogs] = useState([
-    'sk-agent@cluster:~$ init --engine=lovable-cluster',
-    '[OK] File system indexed: 3 files ready',
-    '[READY] Agent standing by for directives...'
-  ]);
-
-  const runAgent = () => {
-    setAgentLogs(prev => [
-      ...prev,
-      '>> تحلیل با موتور پیشرفته هوش مصنوعی...',
-      '>> بهینه‌سازی کدهای پروژه و عیب‌یابی خط‌به‌خط...',
-      '[SUCCESS] کدهای پروژه با موفقیت اعمال شدند.'
-    ]);
-  };
-
-  const isRtl = lang === 'fa';
 
   return (
-    <div dir={isRtl ? 'rtl' : 'ltr'} className="min-h-screen bg-[#0a0c10] text-slate-100 font-sans selection:bg-[#00f0ff] selection:text-black">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-[#0a0c10]/80 backdrop-blur-md border-b border-[#1e2329] px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#00f0ff] to-blue-600 flex items-center justify-center shadow-lg shadow-[#00f0ff]/20">
-            <Cpu className="w-5 h-5 text-black" />
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950" dir="rtl">
+      {/* هدر بالایی */}
+      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-cyan-500/20">
+              SK
+            </div>
+            <div>
+              <div className="font-extrabold text-white text-base tracking-wide flex items-center gap-1.5">
+                SK AI
+                <span className="text-[10px] px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-400 border border-cyan-800 font-mono">PRO</span>
+              </div>
+              <div className="text-[11px] text-slate-400">فضای هوش مصنوعی SK Team</div>
+            </div>
           </div>
-          <div>
-            <span className="font-black text-base tracking-wider text-white">SK <span className="text-[#00f0ff]">AI</span></span>
-            <span className="hidden sm:inline-block text-[10px] text-slate-400 mr-2 ml-2">فضای کاری هوشمند</span>
+
+          <nav className="flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800 text-xs font-medium">
+            <button 
+              onClick={() => setActiveTab('intro')}
+              className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'intro' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-400 hover:text-white'}`}
+            >
+              معرفی
+            </button>
+            <button 
+              onClick={() => setActiveTab('chat')}
+              className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'chat' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-400 hover:text-white'}`}
+            >
+              گفتگو
+            </button>
+            <button 
+              onClick={() => setActiveTab('code')}
+              className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'code' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-400 hover:text-white'}`}
+            >
+              ایجنت کد
+            </button>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button 
+              onClick={() => setShowAndroid(true)} 
+              title="اپلیکیشن اندروید"
+              className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-emerald-400 transition-all"
+            >
+              <Smartphone className="w-4 h-4" />
+            </button>
+            <button 
+              onClick={() => setShowSettings(true)} 
+              title="تنظیمات موتور هوش مصنوعی"
+              className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-cyan-400 transition-all relative"
+            >
+              <Sliders className="w-4 h-4" />
+              {!settings.apiKey && (
+                <span className="w-2 h-2 rounded-full bg-amber-400 absolute top-1 right-1 animate-ping" />
+              )}
+            </button>
+            <button 
+              onClick={() => setShowAuth(true)}
+              title="ورود / حساب کاربری"
+              className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all"
+            >
+              <LogIn className="w-4 h-4" />
+            </button>
           </div>
-        </div>
-
-        <div className="flex items-center gap-1 bg-[#12161f] p-1 rounded-xl border border-[#232b3e]">
-          <button onClick={() => setTab('overview')} className={`px-3 py-1 text-xs rounded-lg font-bold ${tab === 'overview' ? 'bg-[#00f0ff] text-black' : 'text-slate-400'}`}>
-            معرفی
-          </button>
-          <button onClick={() => setTab('chat')} className={`px-3 py-1 text-xs rounded-lg font-bold ${tab === 'chat' ? 'bg-[#00f0ff] text-black' : 'text-slate-400'}`}>
-            گفتگو
-          </button>
-          <button onClick={() => setTab('coding')} className={`px-3 py-1 text-xs rounded-lg font-bold ${tab === 'coding' ? 'bg-[#00f0ff] text-black' : 'text-slate-400'}`}>
-            ایجنت کد
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button onClick={() => setShowAndroid(true)} className="p-2 rounded-xl bg-[#12161f] text-emerald-400 border border-[#232b3e]" title="اپلیکیشن اندروید">
-            <Smartphone className="w-4 h-4" />
-          </button>
-          <button onClick={() => setShowSettings(true)} className="p-2 rounded-xl bg-[#12161f] text-[#00f0ff] border border-[#232b3e]" title="تنظیمات">
-            <Sliders className="w-4 h-4" />
-          </button>
-          <button onClick={() => setLang(lang === 'fa' ? 'en' : 'fa')} className="px-2.5 py-1 text-xs font-bold rounded-xl bg-[#12161f] text-slate-300 border border-[#232b3e]">
-            {lang === 'fa' ? 'EN' : 'فا'}
-          </button>
-          <button onClick={() => setShowAuth(true)} className="px-3 py-1.5 text-xs font-bold rounded-xl bg-[#00f0ff] text-black flex items-center gap-1">
-            <LogIn className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">ورود</span>
-          </button>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto p-4 sm:p-6">
-        {tab === 'overview' && (
-          <div className="space-y-8 py-6 text-center max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00f0ff]/10 border border-[#00f0ff]/30 text-[#00f0ff] text-xs font-bold">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>فضای کاری نسل آینده هوش مصنوعی SK</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-black text-white leading-tight">
-              هوش مصنوعی، با <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00f0ff] to-blue-400">کنترل کامل شما</span>
-            </h1>
-            <p className="text-sm text-slate-400 leading-relaxed">
-              دسترسی همزمان به چت هوشمند، ایجنت کدنویسی زنده با تفکیک فایل‌ها و اپلیکیشن اختصاصی اندروید.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <button onClick={() => setTab('chat')} className="px-6 py-2.5 rounded-xl bg-[#00f0ff] text-black font-extrabold text-xs shadow-lg shadow-[#00f0ff]/20">
-                شروع گفتگو
-              </button>
-              <button onClick={() => setTab('coding')} className="px-6 py-2.5 rounded-xl bg-[#12161f] border border-[#232b3e] text-white font-bold text-xs">
-                استودیو کدنویسی
-              </button>
-              <button onClick={() => setShowAndroid(true)} className="px-5 py-2.5 rounded-xl bg-[#12161f] border border-emerald-500/40 text-emerald-400 font-bold text-xs flex items-center gap-1.5">
-                <Smartphone className="w-4 h-4" />
-                دانلود اپ اندروید
-              </button>
-            </div>
-
-            <div className="grid sm:grid-cols-3 gap-4 pt-4 text-right">
-              <div onClick={() => setTab('chat')} className="cursor-pointer p-5 rounded-2xl bg-[#12161f] border border-[#232b3e] space-y-2">
-                <Bot className="w-5 h-5 text-blue-400" />
-                <h3 className="text-sm font-bold text-white">چت هوشمند</h3>
-                <p className="text-xs text-slate-400">مکالمه طبیعی و عمیق برای تحلیل و تولید محتوا.</p>
-              </div>
-              <div onClick={() => setTab('coding')} className="cursor-pointer p-5 rounded-2xl bg-[#12161f] border border-[#232b3e] space-y-2">
-                <Code2 className="w-5 h-5 text-purple-400" />
-                <h3 className="text-sm font-bold text-white">ایجنت کدنویسی</h3>
-                <p className="text-xs text-slate-400">ساخت و ویرایش سورس‌کد با ترمینال و فایل‌ها.</p>
-              </div>
-              <div onClick={() => setShowSettings(true)} className="cursor-pointer p-5 rounded-2xl bg-[#12161f] border border-[#232b3e] space-y-2">
-                <Server className="w-5 h-5 text-emerald-400" />
-                <h3 className="text-sm font-bold text-white">کلاستر لوابل</h3>
-                <p className="text-xs text-slate-400">پردازش پرسرعت ابری بدون نیاز به سرور اضافه.</p>
-              </div>
-            </div>
-          </div>
+      {/* محتوای تب‌ها */}
+      <main className="flex-1 max-w-6xl mx-auto w-full p-4 md:p-6">
+        {activeTab === 'intro' && (
+          <IntroTab onGoChat={() => setActiveTab('chat')} onGoCode={() => setActiveTab('code')} />
         )}
-
-        {tab === 'chat' && (
-          <ChatTab
-            messages={messages}
-            input={input}
-            setInput={setInput}
-            sendMsg={sendMsg}
-            engine={engine}
-          />
+        {activeTab === 'chat' && (
+          <ChatTab settings={settings} onOpenSettings={() => setShowSettings(true)} />
         )}
-
-        {tab === 'coding' && (
-          <CodingTab
-            activeFile={activeFile}
-            setActiveFile={setActiveFile}
-            runAgent={runAgent}
-            agentLogs={agentLogs}
-          />
+        {activeTab === 'code' && (
+          <CodeTab settings={settings} />
         )}
       </main>
 
-      <Modals
-        showSettings={showSettings}
-        setShowSettings={setShowSettings}
-        engine={engine}
-        setEngine={setEngine}
-        voice={voice}
-        setVoice={setVoice}
-        showAndroid={showAndroid}
-        setShowAndroid={setShowAndroid}
-        showAuth={showAuth}
-        setShowAuth={setShowAuth}
+      {/* مودال‌ها */}
+      <SettingsModal 
+        open={showSettings} 
+        onClose={() => setShowSettings(false)} 
+        settings={settings}
+        onSave={handleSaveSettings}
       />
+      <AndroidModal open={showAndroid} onClose={() => setShowAndroid(false)} />
+      <AuthModal open={showAuth} onClose={() => setShowAuth(false)} />
     </div>
   );
 }

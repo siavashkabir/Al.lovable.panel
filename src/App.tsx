@@ -8,12 +8,12 @@ import { Bot, Code2, Sliders, Smartphone, LogIn, Sparkles } from 'lucide-react';
 const DEFAULT_SETTINGS: AISettings = {
   provider: 'openrouter',
   apiKey: '',
-  model: 'deepseek/deepseek-chat',
+  model: 'gpt-4o-mini',
   customUrl: '',
   voice: true,
 };
 
-export default function App() {
+export function App() {
   const [activeTab, setActiveTab] = useState<'intro' | 'chat' | 'code'>('intro');
   const [showSettings, setShowSettings] = useState(false);
   const [showAndroid, setShowAndroid] = useState(false);
@@ -126,3 +126,5 @@ export default function App() {
     </div>
   );
 }
+
+export default App;
